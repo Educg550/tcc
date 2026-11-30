@@ -1,0 +1,328 @@
+% Adaptado do modelo de apresentação de Nelson Lago (CCSL/IME-USP), licença MIT.
+\documentclass[
+  xcolor={hyperref,svgnames,x11names,table},
+  hyperref={pdfencoding=unicode,plainpages=false,pdfpagelabels=true,breaklinks=true},
+  brazilian,12pt,aspectratio=169,
+]{beamer}
+\usepackage{imegoodies}
+\usepackage[slides,hidelinks,nobiblatex]{imelooks}
+\usepackage{pgfplots}
+\usepackage{fontawesome5}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,shapes.geometric,positioning}
+\graphicspath{{figuras/}}
+
+\colorlet{cBase}{imesoftblue}
+\colorlet{cTDD}{imeyellow!90!orange}
+\colorlet{cRev}{imered}
+\colorlet{cRework}{teal!70!black}
+
+\tikzset{
+  etapa/.style={draw=imesoftblue,line width=1pt,fill=white,rounded corners=3pt,
+    align=center,minimum height=1cm,font=\small},
+  gate/.style={draw=imesoftblue,line width=1pt,fill=imesoftblue!10,diamond,
+    aspect=1.6,inner sep=1pt,align=center,font=\scriptsize\bfseries},
+  seta/.style={-{Stealth[length=6pt]},line width=1.2pt,imesoftblue},
+}
+\pgfplotsset{
+  barras/.style={
+    axis lines*=left, axis line style={draw=none}, tick style={draw=none},
+    ymajorgrids, grid style={gray!25},
+    nodes near coords, nodes near coords style={font=\scriptsize\bfseries},
+    legend style={draw=none,font=\scriptsize,legend columns=-1,
+      at={(.5,1.02)},anchor=south},
+    legend image code/.code={\fill[#1] (0cm,-.1cm) rectangle (.3cm,.15cm);},
+    tick label style={font=\scriptsize},
+    area legend,
+  },
+}
+
+\setbeamerfont{title}{size=\large}
+\title{Avaliação de pipelines multiagente de geração de código:
+  geração direta, TDD e reconstrução guiada por testes}
+\author{Eduardo Cruz Guedes\\[2pt]
+  {\small Paulo Meirelles e Jorge Melegati (orientadores)}}
+\institute{Trabalho de Conclusão de Curso -- Ciência da Computação, IME-USP}
+\date{3 de dezembro de 2026}
+\titlebgimage{\includegraphics[width=\paperwidth,height=\paperheight]{bg-ime}}
+\logos{%
+  \includegraphics[height=.9\baselineskip]{ime-logo}%
+  \quad\quad
+  \raisebox{.15\baselineskip}{\includegraphics[height=.6\baselineskip]{usp-logo}}%
+}
+
+\begin{document}
+
+\maketitle
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Contexto}
+  \begin{itemize}
+    \item Agentes de IA geram código a partir de requisitos
+    \item Testes automatizados permitem ao agente verificar o próprio código
+    \item Mas o agente é não determinístico e sempre pode interpretar mal o requisito
+  \end{itemize}
+  \vfill
+  \begin{center}
+    \begin{tikzpicture}
+      \node[draw=imesoftblue,line width=1.5pt,rounded corners=6pt,fill=imesoftblue!8,
+        text width=.8\textwidth,align=center,inner sep=10pt] {
+        \large\bfseries Gerar com TDD produz código mais correto\\
+        do que gerar o código direto do requisito?\\[4pt]
+        \normalsize\mdseries E a que custo?};
+    \end{tikzpicture}
+  \end{center}
+  \vfill
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Um harness multiagente}
+  \begin{center}
+  \begin{tikzpicture}[x=.9cm,y=.8cm,transform shape,scale=.92]
+    \node[font=\bfseries\small,anchor=west,text=cBase] at (-1,1.1) {Geração direta};
+    \node[etapa,minimum width=1.9cm] (b1) at (0,0) {Requisito};
+    \node[etapa,minimum width=6.9cm] (b2) at (5.6,0) {Agente gera o código};
+    \node[etapa,minimum width=2.2cm,fill=gray!10] (b3) at (11.4,0) {Avaliação\\externa};
+    \draw[seta] (b1) -- (b2);
+    \draw[seta] (b2) -- (b3);
+
+    \node[font=\bfseries\small,anchor=west,text=cTDD!80!black] at (-1,-1.3) {TDD};
+    \node[etapa,minimum width=1.9cm] (t1) at (0,-2.4) {Requisito};
+    \node[etapa,minimum width=2.3cm] (t2) at (3,-2.4) {Agente\\escreve testes};
+    \node[etapa,minimum width=2.3cm] (t3) at (6,-2.4) {Agente\\implementa};
+    \node[gate] (t4) at (8.6,-2.4) {testes\\passam?};
+    \node[etapa,minimum width=2.2cm,fill=gray!10] (t5) at (11.4,-2.4) {Avaliação\\externa};
+    \draw[seta] (t1) -- (t2);
+    \draw[seta] (t2) -- (t3);
+    \draw[seta] (t3) -- (t4);
+    \draw[seta] (t4) -- node[above,font=\scriptsize] {sim} (t5);
+    \draw[seta] (t4.south) -- ++(0,-.5) -| node[pos=.25,below,font=\scriptsize] {não, devolve as falhas} (t3.south);
+  \end{tikzpicture}
+  \end{center}
+  \begin{columns}[t]
+    \column{.48\textwidth}
+    \begin{itemize}\small
+      \item Mesma entrada nos pipelines
+      \item Limites de custo e tempo
+    \end{itemize}
+    \column{.48\textwidth}
+    \begin{itemize}\small
+      \item Registra tokens e custo
+      \item Avaliação oculta dos agentes
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Dois estudos}
+  \begin{columns}[T]
+    \column{.48\textwidth}
+    {\large\bfseries\color{imesoftblue} Formulário web}\par\medskip
+    \includegraphics[width=\linewidth,trim=0 540 640 0,clip]{formulario-run44-alunos}\par\medskip
+    \begin{itemize}\small
+      \item Pedido de auxílio financeiro (frontend)
+      \item 2 modelos \texttimes{} 2 pipelines \texttimes{} 50 execuções
+      \item Testes no navegador (Cypress) + CUA
+    \end{itemize}
+    \column{.48\textwidth}
+    {\large\bfseries\color{imesoftblue} PreJanus-back}\par\medskip
+    \begin{itemize}\small
+      \item Backend real da seleção da pós do IME
+      \item Reconstruir 50 operações HTTP do zero
+      \item Gabarito de testes caixa-preta
+    \end{itemize}
+    \medskip
+    \begin{tikzpicture}[x=.0039\linewidth]
+      \fill[cRework!70] (0,0) rectangle (161,.7);
+      \fill[gray!60] (161,0) rectangle (246,.7);
+      \node[white,font=\scriptsize\bfseries] at (80.5,.35) {público (161)};
+      \node[white,font=\scriptsize\bfseries] at (203.5,.35) {privado (85)};
+      \node[below,font=\scriptsize,align=center] at (203.5,0) {nenhum agente\\vê};
+    \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Corretude e custo no formulário}
+  \begin{columns}[T]
+    \column{.5\textwidth}
+    \centering{\small\bfseries Aprovados nos 22 critérios (\%)}\par
+    \begin{tikzpicture}
+      \begin{axis}[barras, ybar, bar width=.75cm, width=\linewidth, height=5.4cm,
+          ymin=0, ymax=100, ytick={0,25,50,75,100},
+          symbolic x coords={DeepSeek,GLM-5.3}, xtick=data,
+          enlarge x limits=.5]
+        \addplot[fill=cBase,draw=none] coordinates {(DeepSeek,78) (GLM-5.3,6)};
+        \addplot[fill=cTDD,draw=none] coordinates {(DeepSeek,60) (GLM-5.3,18)};
+        \legend{Geração direta,TDD}
+      \end{axis}
+    \end{tikzpicture}
+    \column{.5\textwidth}
+    \centering{\small\bfseries Custo médio do TDD (geração direta = 1)}\par
+    \begin{tikzpicture}
+      \begin{axis}[barras, ybar, bar width=.75cm, width=\linewidth, height=5.4cm,
+          ymin=0, ymax=13, ytick={0,1,5,10},
+          symbolic x coords={DeepSeek,GLM-5.3}, xtick=data,
+          enlarge x limits=.5,
+          nodes near coords={\pgfmathprintnumber[precision=1,use comma]{\pgfplotspointmeta}\texttimes}]
+        \addplot[fill=cTDD,draw=none] coordinates {(DeepSeek,2.6) (GLM-5.3,11.4)};
+        \draw[cBase,line width=1.5pt,dashed]
+          ({rel axis cs:0,0}|-{axis cs:DeepSeek,1}) -- ({rel axis cs:1,0}|-{axis cs:DeepSeek,1})
+          node[pos=.5,above,font=\scriptsize,text=cBase] {geração direta};
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
+  \medskip
+  \begin{itemize}
+    \item O pipeline com mais aprovações \alert{depende do modelo}
+    \item O TDD sempre custou mais
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{CUA como avaliador de usabilidade}
+  \begin{itemize}
+    \item 4 finalistas escolhidas por torneio cego
+    \item Eu e o CUA demos notas nas 10 heurísticas de Nielsen
+  \end{itemize}
+  \medskip
+  \begin{columns}[T]
+    \column{.45\textwidth}
+    \centering{\small\bfseries Notas do CUA iguais às minhas}\par\medskip
+    \begin{tikzpicture}[x=.55cm,y=.55cm]
+      \foreach \i in {0,...,39} {
+        \pgfmathtruncatemacro{\col}{mod(\i,10)}
+        \pgfmathtruncatemacro{\lin}{div(\i,10)}
+        \ifnum\i<8 \def\cor{cRework}\else\def\cor{gray!25}\fi
+        \fill[\cor,rounded corners=1pt] (\col,-\lin) rectangle ++(.85,.85);
+      }
+    \end{tikzpicture}\par\smallskip
+    {\small \textcolor{cRework}{\bfseries 8} de 40 comparações}
+    \column{.55\textwidth}
+    \centering{\small\bfseries Custo de uma aplicação (US\$)}\par\medskip
+    \begin{tikzpicture}
+      \begin{axis}[barras, xbar, bar width=.55cm, width=\linewidth, height=3.6cm,
+          point meta=x, xmin=0, xmax=5.2, xticklabels={}, xmajorgrids=false, ymajorgrids=false,
+          symbolic y coords={Uma sessão do CUA,Gerar a aplicação}, ytick=data,
+          enlarge y limits=.5,
+          nodes near coords={\pgfmathprintnumber[fixed,precision=2,use comma]{\pgfplotspointmeta}}]
+        \addplot[fill=cRev,draw=none] coordinates {(0.05,Gerar a aplicação) (3.73,Uma sessão do CUA)};
+      \end{axis}
+    \end{tikzpicture}\par
+    \begin{itemize}\small
+      \item Notas mudam entre sessões na mesma interface
+      \item Descumpriu partes do roteiro
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Quatro variantes no PreJanus-back}
+  \centering
+  \begin{tikzpicture}[
+      var/.style={rounded corners=4pt,minimum width=6.6cm,minimum height=1.55cm,
+        align=left,text width=6.2cm,font=\small,inner sep=6pt},
+    ]
+    \node[var,fill=cBase!15,draw=cBase,line width=1pt] at (0,0)
+      {{\bfseries\color{cBase} Geração direta}\\Requisito $\to$ código, sem testes};
+    \node[var,fill=cTDD!20,draw=cTDD,line width=1pt] at (7,0)
+      {{\bfseries\color{cTDD!70!black} TDD}\\Testes gerados ficam congelados};
+    \node[var,fill=cRev!12,draw=cRev,line width=1pt] at (0,-1.9)
+      {{\bfseries\color{cRev} TDD com revisão}\\Implementador pode corrigir testes};
+    \node[var,fill=cRework!15,draw=cRework,line width=1pt] at (7,-1.9)
+      {{\bfseries\color{cRework} Rework}\\Só o gabarito público, sem requisito};
+  \end{tikzpicture}
+  \vfill
+  \begin{itemize}
+    \item Mesmo modelo (GLM-5.3) e mesmos limites
+    \item Medida principal é o gabarito privado (85 casos)
+    \item Duas rodadas, a inicial e outra com feedback sobre as falhas
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Resultados no PreJanus-back}
+  \begin{columns}[T]
+    \column{.56\textwidth}
+    \centering{\small\bfseries Casos aprovados no gabarito privado (de 85)}\par
+    \begin{tikzpicture}
+      \begin{axis}[barras, ybar, bar width=.5cm, width=\linewidth, height=5cm,
+          ymin=0, ymax=85, ytick={0,20,40,60,80},
+          symbolic x coords={Inicial,Com feedback}, xtick=data,
+          enlarge x limits=.4, legend style={legend columns=2}]
+        \addplot[fill=cBase,draw=none] coordinates {(Inicial,62) (Com feedback,51)};
+        \addplot[fill=cTDD,draw=none] coordinates {(Inicial,49) (Com feedback,64)};
+        \addplot[fill=cRev,draw=none] coordinates {(Inicial,63) (Com feedback,72)};
+        \addplot[fill=cRework,draw=none] coordinates {(Inicial,59) (Com feedback,62)};
+        \legend{Geração direta,TDD,TDD com revisão,Rework}
+      \end{axis}
+    \end{tikzpicture}
+    \column{.44\textwidth}
+    \centering{\small\bfseries Custo da rodada inicial (US\$)}\par
+    \begin{tikzpicture}
+      \begin{axis}[barras, xbar, bar width=.38cm, width=\linewidth, height=4.2cm,
+          point meta=x, xmin=0, xmax=2.9, xticklabels={}, ymajorgrids=false,
+          symbolic y coords={Rework,TDD com revisão,TDD,Geração direta}, ytick=data,
+          enlarge y limits=.2,
+          nodes near coords={\pgfmathprintnumber[fixed,precision=2,use comma]{\pgfplotspointmeta}}]
+        \addplot[fill=gray!60,draw=none] coordinates {
+          (0.56,Geração direta) (2.07,TDD) (2.22,TDD com revisão) (2.03,Rework)};
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
+  \medskip
+  \begin{itemize}
+    \item TDD com revisão à frente nas duas rodadas
+    \item Uma execução por variante, então a variação entre gerações pesa
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Por que as entregas falham}
+  \centering
+  \begin{tikzpicture}[
+      card/.style={rounded corners=4pt,fill=imesoftblue!8,draw=imesoftblue!50,
+        minimum width=6.6cm,minimum height=2.3cm,text width=4.6cm,align=left,
+        font=\small,inner sep=6pt},
+      ico/.style={font=\huge,text=imesoftblue},
+    ]
+    \foreach \x/\y/\icone/\titulo/\detalhe in {
+      0/0/\faFileSignature/{Contrato inventado}/{onde a entrada não especifica},
+      7/0/\faBomb/{Um defeito, muitos casos}/{tipo de coluna errado derrubou cerca de 80 casos},
+      0/-2.7/\faRedo/{Falha vista e ignorada}/{os testes apontam, o agente mexe em outra coisa},
+      7/-2.7/\faRandom/{Teste fixa leitura ambígua}/{o código segue o teste, não o requisito}%
+    } {
+      \node[card] at (\x,\y) {};
+      \node[ico] at (\x-2.55,\y) {\icone};
+      \node[anchor=west,text width=4.9cm,align=flush left,font=\small] at (\x-1.75,\y)
+        {{\bfseries\titulo}\\[2pt]{\footnotesize\detalhe}};
+    }
+  \end{tikzpicture}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{Conclusão}
+  \begin{itemize}
+    \item Harness que monta, executa e mede pipelines de geração
+    \item[]\strut
+    \item \alert{Sem vantagem consistente} do TDD na corretude funcional
+    \item TDD custa mais, mas entrega uma suíte de testes
+    \item CUA caro e instável como avaliador
+    \item[]\strut
+    \item Próximos passos
+      \begin{itemize}
+        \item Mais requisitos e repetições, com orçamento igual
+        \item Mesma suíte inicial para as duas variantes de TDD
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}[standout]
+  Obrigado!\par\bigskip
+  {\normalsize Monografia, código e dados}\par\medskip
+  \colorbox{white}{\color{black}\qrcode[height=3cm,padding]{https://educg550.github.io/tcc/}}\par\medskip
+  {\small educg550.github.io/tcc}
+\end{frame}
+
+\end{document}
