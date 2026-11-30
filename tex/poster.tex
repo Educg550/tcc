@@ -14,7 +14,7 @@
 \begin{document}
 \begin{tcbposter}[poster={rows=12,columns=2,colspacing=1.2cm,rowspacing=.8cm}]
 
-\posterbox[titlebox]{name=cabecalho,row=1,column=1,span=2,rowspan=1.75}{
+\posterbox[titlebox]{name=cabecalho,row=1,column=1,span=2,rowspan=1.5}{
   {\LARGE Avaliação de pipelines multiagente de geração de código\par}
   \medskip
   {\normalsize\sffamily\mdseries Eduardo Cruz Guedes \enspace\textbullet\enspace
@@ -32,14 +32,18 @@
 
 \posterbox[adjusted title={Objetivo}]{below=cabecalho,column=2,rowspan=1.6}{
   \begin{itemize}
-    \item Verificar se o desenvolvimento guiado por testes (TDD) melhora a
-      correção funcional e quanto custa em relação à geração direta.
-    \item Comparar as abordagens em um formulário web e na reconstrução do
-      backend do PreJanus.
+    \item Construir um \emph{harness} multiagente para montar e executar
+      pipelines de geração de código.
+    \item Comparar a correção funcional e o custo da geração direta e do TDD
+      em dois sistemas, um com foco no frontend e outro no backend.
   \end{itemize}
 }
 
-\posterbox[adjusted title={Os dois pipelines},smallmargins]{name=pipelines,below=contexto,column=1,span=2}{
+\posterbox[adjusted title={Pipelines},smallmargins]{name=pipelines,below=contexto,column=1,span=2}{
+  O harness coordena os agentes, aplica suas alterações e registra o custo
+  por etapa. No desenvolvimento guiado por testes (TDD), ele devolve as
+  falhas ao agente até os testes passarem ou a execução atingir um limite.
+  \par\medskip
   \centering
   \begin{tikzpicture}[
       etapa/.style={draw=IMEframe,line width=2pt,fill=white,rounded corners=6pt,
@@ -50,18 +54,18 @@
       grupo/.style={font=\bfseries,anchor=west},
     ]
     % Geração direta
-    \node[grupo] at (-5,4.6) {Geração direta};
+    \node[grupo] at (-5,4.6) {1. Geração direta};
     \node[etapa] (b1) at (0,2.4) {Requisito};
     \node[etapa,text width=28cm] (b2) at (21.25,2.4) {Agente gera o código};
     \node[etapa] (b3) at (43.5,2.4) {Avaliação comum};
     \draw[seta] (b1) -- (b2);
     \draw[seta] (b2) -- (b3);
     % TDD
-    \node[grupo] at (-5,-1.4) {TDD};
+    \node[grupo] at (-5,-1.4) {2. TDD};
     \node[etapa] (t1) at (0,-3.6) {Requisito};
     \node[etapa] (t2) at (10.5,-3.6) {Agente escreve\\os testes};
     \node[etapa] (t3) at (21,-3.6) {Agente\\implementa};
-    \node[gate] (t4) at (31,-3.6) {Testes\\passam?};
+    \node[gate] (t4) at (31,-3.6) {Encerrar?};
     \node[etapa] (t5) at (43.5,-3.6) {Avaliação comum};
     \draw[seta] (t1) -- (t2);
     \draw[seta] (t2) -- (t3);
@@ -73,14 +77,17 @@
 }
 
 \posterbox[adjusted title={Como comparamos},smallmargins]{name=avaliacao,below=pipelines,column=1,span=2}{
-  Medimos a correção com testes de aceitação independentes, comuns aos dois
-  pipelines. No formulário, também avaliamos a usabilidade: as notas da pessoa
-  e do agente no navegador coincidiram em 5 de 30 comparações.
+  Aplicamos os mesmos testes de aceitação, preparados fora dos pipelines,
+  a todas as entregas de cada estudo. No frontend, testamos no navegador
+  um formulário de solicitação de auxílio financeiro. No backend, testamos
+  pela API a reconstrução do PreJanus, sistema de seleção da pós-graduação
+  do IME-USP.
 }
 
-\posterbox[blankest,valign=top]{name=resultados,below=avaliacao,column=1,rowspan=3}{
+\posterbox[blankest,valign=top]{name=resultados,below=avaliacao,column=1,rowspan=2.8}{
+  \vspace*{.5cm}
   {\large\bfseries Formulários aprovados}\par
-  Nos 22 critérios funcionais\par\bigskip
+  Aprovação nos 22 critérios funcionais\par\medskip
   \begin{tikzpicture}[x=8.5cm,y=2.9cm]
     \node[above,font=\bfseries] at (.5,2) {Geração direta};
     \node[above,font=\bfseries] at (1.5,2) {TDD};
@@ -95,15 +102,15 @@
         (\coluna,\linha) rectangle ++(1,1);
       \node[font=\bfseries,text=\letra] at (\coluna+.5,\linha+.5) {\valor/50};
     }
-  \end{tikzpicture}\par\bigskip
-  \textbf{A abordagem com mais aprovações mudou conforme o modelo.}\par\medskip
-  No DeepSeek, passaram 9 aplicações a mais com geração direta.
-  No GLM-5.3, passaram 6 a mais com TDD.
+  \end{tikzpicture}\par\medskip
+  Nos quatro formulários finalistas, a inspeção humana e o agente no
+  navegador deram notas de usabilidade iguais em 8 de 40 comparações.
 }
 
-\posterbox[blankest,valign=top]{below=avaliacao,column=2,rowspan=3}{
-  {\large\bfseries Reconstrução do PreJanus}\par
-  Aprovações em 85 testes reservados\par\bigskip
+\posterbox[blankest,valign=top]{below=avaliacao,column=2,rowspan=2.8}{
+  \vspace*{.5cm}
+  {\large\bfseries Reconstrução do backend}\par
+  Aprovações em 85 testes reservados\par\medskip
   \begin{tikzpicture}[x=.185cm,y=1.6cm]
     \foreach \total in {0,20,40,60,80} {
       \draw[gray!35] (\total,0) -- (\total,4.5);
@@ -120,16 +127,16 @@
       \node[right,font=\bfseries] at (\valor,\height) {\valor};
     }
   \end{tikzpicture}\par\medskip
-  Uma execução por variante na rodada inicial\par\medskip
-  TDD com revisão custou cerca de 4 vezes mais que a geração direta.
+  Uma execução por variante na rodada inicial.
 }
 
-\posterbox[adjusted title={Conclusão}]{below=resultados,column=1,span=2,rowspan=1.4}{
-  Nos casos avaliados, não encontramos evidência de que o TDD produza
-  consistentemente código mais correto que a geração direta, que custou menos
-  nos dois estudos. No entanto, mesmo custando mais, o TDD entrega, além do
-  código, uma suíte de testes que serve ao desenvolvimento e à manutenção do
-  software.
+\posterbox[adjusted title={Conclusão},smallmargins]{below=resultados,column=1,span=2,rowspan=1.35}{
+  Com o harness, variamos como os testes orientam a implementação.
+  Os estudos não mostraram vantagem consistente do TDD na correção
+  funcional. Frente ao TDD, a geração direta custou em média
+  \textbf{62\% menos} com DeepSeek e \textbf{91\% menos} com GLM-5.3
+  no frontend. No backend, custou \textbf{75\% menos} que o TDD com revisão
+  na rodada inicial. Por outro lado, o TDD entrega uma suíte de testes completa para o processo de evolução.
 }
 
 \posterbox[footerbox,top=0pt]{column=1,span=2,above=bottom}{
