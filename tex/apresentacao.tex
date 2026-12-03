@@ -64,7 +64,7 @@
         o que o sistema deve fazer, em linguagem natural
       \item {\bfseries\color{imesoftblue} Teste automatizado}\\
         código que executa o sistema e confere o resultado esperado
-      \item {\bfseries\color{imesoftblue} TDD}\\
+      \item {\bfseries\color{imesoftblue} TDD} (\emph{``Test-Driven Development''})\\
         escrever o teste antes da implementação e só então fazê-lo passar
       \item {\bfseries\color{imesoftblue} Regressão}\\
         algo que funcionava quebra depois de uma mudança, e os testes acusam
@@ -104,12 +104,35 @@
 \end{frame}
 
 % ---------------------------------------------------------------------------
+\begin{frame}{O que é um harness}
+  \begin{columns}[c]
+    \column{.56\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=.72\textheight,keepaspectratio]{harness-langchain}\par
+    {\tiny Fonte LangChain, \emph{The Anatomy of an Agent Harness}}
+    \column{.42\textwidth}
+    \begin{tikzpicture}
+      \node[draw=imesoftblue,line width=1.5pt,rounded corners=6pt,fill=imesoftblue!8,
+        text width=.9\linewidth,align=center,inner sep=8pt] {
+        \bfseries Ambiente onde a LLM \emph{sugere} mudanças,\\
+        não executa livremente};
+    \end{tikzpicture}\par\bigskip
+    \centering
+    {\bfseries Agente = Modelo + Harness}\par\bigskip
+    \begin{itemize}\small
+      \item O modelo propõe, o harness valida e executa
+      \item No TDD, os testes são o sinal de feedback do loop
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
 \begin{frame}{Os pipelines}
   \begin{center}
-  \begin{tikzpicture}[x=.9cm,y=.8cm,transform shape,scale=.92]
+  \begin{tikzpicture}[x=1.15cm,y=.8cm,transform shape,scale=.95]
     \node[font=\bfseries\small,anchor=west,text=cBase] at (-1,1.1) {Geração direta};
     \node[etapa,minimum width=1.9cm] (b1) at (0,0) {Requisito};
-    \node[etapa,minimum width=6.9cm] (b2) at (5.6,0) {Agente gera o código};
+    \node[etapa,minimum width=9.2cm] (b2) at (5.65,0) {Agente gera o código};
     \node[etapa,minimum width=2.2cm,fill=gray!10] (b3) at (11.4,0) {Avaliação\\externa};
     \draw[seta] (b1) -- (b2);
     \draw[seta] (b2) -- (b3);
@@ -137,29 +160,6 @@
     \begin{itemize}\small
       \item O harness registra tokens e custo
       \item Os agentes não veem os testes da avaliação
-    \end{itemize}
-  \end{columns}
-\end{frame}
-
-% ---------------------------------------------------------------------------
-\begin{frame}{O que é um harness}
-  \begin{columns}[c]
-    \column{.56\textwidth}
-    \centering
-    \includegraphics[width=\linewidth]{harness-langchain}\par
-    {\tiny Fonte LangChain, \emph{The Anatomy of an Agent Harness}}
-    \column{.42\textwidth}
-    \begin{tikzpicture}
-      \node[draw=imesoftblue,line width=1.5pt,rounded corners=6pt,fill=imesoftblue!8,
-        text width=.9\linewidth,align=center,inner sep=8pt] {
-        \bfseries Ambiente onde a LLM \emph{sugere} mudanças,\\
-        não executa livremente};
-    \end{tikzpicture}\par\bigskip
-    \centering
-    {\bfseries Agente = Modelo + Harness}\par\bigskip
-    \begin{itemize}\small
-      \item O modelo propõe, o harness valida e executa
-      \item No TDD, os testes são o sinal de feedback do loop
     \end{itemize}
   \end{columns}
 \end{frame}
