@@ -58,10 +58,17 @@
 % ---------------------------------------------------------------------------
 \begin{frame}{Alguns conceitos}
   \begin{columns}[c]
-    \column{.58\textwidth}
-    \begin{itemize}\small\setlength\itemsep{2pt}
+    \column{.35\textwidth}
+    \begin{itemize}\footnotesize\setlength\itemsep{6pt}
+      \item {\bfseries\color{imesoftblue} Agente}\\
+        LLM que age em loop, usando ferramentas no seu ambiente
+      \item {\bfseries\color{imesoftblue} CUA} (\emph{``Computer-Use Agent''})\\
+        agente cujo ambiente é uma interface gráfica, como o navegador ou o sistema operacional
       \item {\bfseries\color{imesoftblue} Requisito}\\
         o que o sistema deve fazer, em linguagem natural
+    \end{itemize}
+    \column{.35\textwidth}
+    \begin{itemize}\footnotesize\setlength\itemsep{6pt}
       \item {\bfseries\color{imesoftblue} Teste automatizado}\\
         código que executa o sistema e confere o resultado esperado
       \item {\bfseries\color{imesoftblue} TDD} (\emph{``Test-Driven Development''})\\
@@ -69,9 +76,9 @@
       \item {\bfseries\color{imesoftblue} Regressão}\\
         algo que funcionava quebra depois de uma mudança, e os testes acusam
     \end{itemize}
-    \column{.38\textwidth}
+    \column{.26\textwidth}
     \centering
-    \begin{tikzpicture}[font=\small\bfseries]
+    \begin{tikzpicture}[font=\small\bfseries,scale=.75,transform shape]
       \node[circle,fill=imered!80,text=white,minimum size=1.5cm] (r) at (90:1.6) {falha};
       \node[circle,fill=Green4!80,text=white,minimum size=1.5cm] (g) at (-30:1.6) {passa};
       \node[circle,fill=imesoftblue,text=white,minimum size=1.5cm,align=center] (f) at (210:1.6) {refatora};
@@ -127,7 +134,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------------
-\begin{frame}{Os pipelines}
+\begin{frame}{Harness implementado}
   \begin{center}
   \begin{tikzpicture}[x=1.15cm,y=.8cm,transform shape,scale=.95]
     \node[font=\bfseries\small,anchor=west,text=cBase] at (-1,1.1) {Geração direta};
@@ -165,10 +172,10 @@
 \end{frame}
 
 % ---------------------------------------------------------------------------
-\begin{frame}{Dois estudos}
+\begin{frame}{Dois cenários}
   \begin{columns}[T]
     \column{.48\textwidth}
-    {\large\bfseries\color{imesoftblue} Formulário web}\par\medskip
+    {\large\bfseries\color{imesoftblue} Formulário web (Cenário 1)}\par\medskip
     \includegraphics[width=\linewidth,trim=0 540 640 0,clip]{formulario-run44-alunos}\par\medskip
     \begin{itemize}\small
       \item Pedido de auxílio financeiro (frontend)
@@ -176,7 +183,7 @@
       \item Testes no navegador (Cypress) + CUA
     \end{itemize}
     \column{.48\textwidth}
-    {\large\bfseries\color{imesoftblue} PreJanus-back}\par\medskip
+    {\large\bfseries\color{imesoftblue} PreJanus-back (Cenário 2)}\par\medskip
     \begin{itemize}\small
       \item Backend real da seleção da pós-graduação do IME
       \item Reconstruir 50 operações HTTP do zero
@@ -232,7 +239,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------------
-\begin{frame}{Corretude e custo no formulário}
+\begin{frame}{Corretude e custo no formulário (Cenário 1)}
   \begin{columns}[T]
     \column{.5\textwidth}
     \centering{\small\bfseries Aprovados nos 22 critérios (\%)}\par
@@ -269,11 +276,11 @@
 \end{frame}
 
 % ---------------------------------------------------------------------------
-\begin{frame}{Por que só o GLM-5.3 no PreJanus-back}
+\begin{frame}{Por que só o GLM-5.3 no PreJanus-back (Cenário 2)}
   \begin{columns}[c]
     \column{.46\textwidth}
     \begin{itemize}
-      \item No formulário, as três primeiras do torneio TDD eram do GLM-5.3
+      \item No formulário (Cenário 1), as três primeiras do torneio TDD eram do GLM-5.3
       \item[]\strut
       \item Lá, as finalistas misturavam modelo e pipeline
       \item[]\strut
@@ -297,7 +304,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------------
-\begin{frame}{Quatro variantes no PreJanus-back}
+\begin{frame}{Quatro variantes no PreJanus-back (Cenário 2)}
   \centering
   \begin{tikzpicture}[
       var/.style={rounded corners=4pt,minimum width=6.6cm,minimum height=1.55cm,
@@ -321,7 +328,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------------
-\begin{frame}{Resultados no PreJanus-back}
+\begin{frame}{Resultados no PreJanus-back (Cenário 2)}
   \begin{columns}[T]
     \column{.56\textwidth}
     \centering{\small\bfseries Casos aprovados no gabarito privado (de 85)}\par
@@ -397,7 +404,7 @@
     \hspace*{-.6cm}\begin{tikzpicture}
       \begin{axis}[barras, xbar, bar width=.45cm, width=.72\linewidth, height=4.2cm,
           point meta=x, xmin=0, xmax=135, clip=false, xticklabels={}, ymajorgrids=false,
-          ytick={1,2,3}, yticklabels={Backend (GLM-5.3),Formulário (GLM-5.3),Formulário (DeepSeek)},
+          ytick={1,2,3}, yticklabels={PreJanus-back (Cenário 2{,} GLM-5.3),Formulário (Cenário 1{,} GLM-5.3),Formulário (Cenário 1{,} DeepSeek)},
           enlarge y limits=.25,
           nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%}]
         \addplot[fill=cBase,draw=none] coordinates {
