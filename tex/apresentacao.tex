@@ -56,6 +56,34 @@
 \maketitle
 
 % ---------------------------------------------------------------------------
+\begin{frame}{Alguns conceitos}
+  \begin{columns}[c]
+    \column{.58\textwidth}
+    \begin{itemize}\small\setlength\itemsep{2pt}
+      \item {\bfseries\color{imesoftblue} Requisito}\\
+        o que o sistema deve fazer, em linguagem natural
+      \item {\bfseries\color{imesoftblue} Teste automatizado}\\
+        código que executa o sistema e confere o resultado esperado
+      \item {\bfseries\color{imesoftblue} TDD}\\
+        escrever o teste antes da implementação e só então fazê-lo passar
+      \item {\bfseries\color{imesoftblue} Regressão}\\
+        algo que funcionava quebra depois de uma mudança, e os testes acusam
+    \end{itemize}
+    \column{.38\textwidth}
+    \centering
+    \begin{tikzpicture}[font=\small\bfseries]
+      \node[circle,fill=imered!80,text=white,minimum size=1.5cm] (r) at (90:1.6) {falha};
+      \node[circle,fill=Green4!80,text=white,minimum size=1.5cm] (g) at (-30:1.6) {passa};
+      \node[circle,fill=imesoftblue,text=white,minimum size=1.5cm,align=center] (f) at (210:1.6) {refatora};
+      \draw[seta,bend left=30] (r) to node[right,font=\scriptsize\mdseries,align=left] {implementa} (g);
+      \draw[seta,bend left=30] (g) to (f);
+      \draw[seta,bend left=30] (f) to node[left,font=\scriptsize\mdseries,align=right] {novo teste} (r);
+    \end{tikzpicture}\par\medskip
+    {\scriptsize Ciclo do TDD}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
 \begin{frame}{Contexto}
   \begin{itemize}
     \item Agentes de IA geram código a partir de requisitos
@@ -76,7 +104,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------------
-\begin{frame}{Um harness multiagente}
+\begin{frame}{Os pipelines}
   \begin{center}
   \begin{tikzpicture}[x=.9cm,y=.8cm,transform shape,scale=.92]
     \node[font=\bfseries\small,anchor=west,text=cBase] at (-1,1.1) {Geração direta};
@@ -109,6 +137,29 @@
     \begin{itemize}\small
       \item O harness registra tokens e custo
       \item Os agentes não veem os testes da avaliação
+    \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{O que é um harness}
+  \begin{columns}[c]
+    \column{.56\textwidth}
+    \centering
+    \includegraphics[width=\linewidth]{harness-langchain}\par
+    {\tiny Fonte LangChain, \emph{The Anatomy of an Agent Harness}}
+    \column{.42\textwidth}
+    \begin{tikzpicture}
+      \node[draw=imesoftblue,line width=1.5pt,rounded corners=6pt,fill=imesoftblue!8,
+        text width=.9\linewidth,align=center,inner sep=8pt] {
+        \bfseries Ambiente onde a LLM \emph{sugere} mudanças,\\
+        não executa livremente};
+    \end{tikzpicture}\par\bigskip
+    \centering
+    {\bfseries Agente = Modelo + Harness}\par\bigskip
+    \begin{itemize}\small
+      \item O modelo propõe, o harness valida e executa
+      \item No TDD, os testes são o sinal de feedback do loop
     \end{itemize}
   \end{columns}
 \end{frame}
