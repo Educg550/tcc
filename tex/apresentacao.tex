@@ -42,7 +42,7 @@
   geração direta, TDD e reconstrução guiada por testes}
 \author{Eduardo Cruz Guedes\\[2pt]
   {\small Paulo Meirelles e Jorge Melegati (orientadores)}}
-\institute{Trabalho de Conclusão de Curso -- Ciência da Computação, IME-USP}
+\institute{Trabalho de Conclusão de Curso em Ciência da Computação, IME-USP}
 \date{3 de dezembro de 2026}
 \titlebgimage{\includegraphics[width=\paperwidth,height=\paperheight]{bg-ime}}
 \logos{%
@@ -68,7 +68,7 @@
       \node[draw=imesoftblue,line width=1.5pt,rounded corners=6pt,fill=imesoftblue!8,
         text width=.8\textwidth,align=center,inner sep=10pt] {
         \large\bfseries Gerar com TDD produz código mais correto\\
-        do que gerar o código direto do requisito?\\[4pt]
+        do que gerar direto do requisito?\\[4pt]
         \normalsize\mdseries E a que custo?};
     \end{tikzpicture}
   \end{center}
@@ -102,13 +102,13 @@
   \begin{columns}[t]
     \column{.48\textwidth}
     \begin{itemize}\small
-      \item Mesma entrada nos pipelines
+      \item Mesmo requisito nos dois pipelines
       \item Limites de custo e tempo
     \end{itemize}
     \column{.48\textwidth}
     \begin{itemize}\small
-      \item Registra tokens e custo
-      \item Avaliação oculta dos agentes
+      \item O harness registra tokens e custo
+      \item Os agentes não veem os testes da avaliação
     \end{itemize}
   \end{columns}
 \end{frame}
@@ -127,7 +127,7 @@
     \column{.48\textwidth}
     {\large\bfseries\color{imesoftblue} PreJanus-back}\par\medskip
     \begin{itemize}\small
-      \item Backend real da seleção da pós do IME
+      \item Backend real da seleção da pós-graduação do IME
       \item Reconstruir 50 operações HTTP do zero
       \item Gabarito de testes caixa-preta
     \end{itemize}
@@ -137,8 +137,46 @@
       \fill[gray!60] (161,0) rectangle (246,.7);
       \node[white,font=\scriptsize\bfseries] at (80.5,.35) {público (161)};
       \node[white,font=\scriptsize\bfseries] at (203.5,.35) {privado (85)};
+      \node[below,font=\scriptsize,align=center] at (80.5,0) {só a variante\\rework* recebe};
       \node[below,font=\scriptsize,align=center] at (203.5,0) {nenhum agente\\vê};
     \end{tikzpicture}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------------
+\begin{frame}{CUA como avaliador de usabilidade}
+  \begin{itemize}
+    \item Quatro finalistas de dois torneios cegos
+    \item Eu e o CUA demos notas nas 10 heurísticas de Nielsen
+  \end{itemize}
+  \medskip
+  \begin{columns}[T]
+    \column{.45\textwidth}
+    \centering{\small\bfseries Notas do CUA iguais às minhas}\par\medskip
+    \begin{tikzpicture}[x=.55cm,y=.55cm]
+      \foreach \i in {0,...,39} {
+        \pgfmathtruncatemacro{\col}{mod(\i,10)}
+        \pgfmathtruncatemacro{\lin}{div(\i,10)}
+        \ifnum\i<8 \def\cor{cRework}\else\def\cor{gray!25}\fi
+        \fill[\cor,rounded corners=1pt] (\col,-\lin) rectangle ++(.85,.85);
+      }
+    \end{tikzpicture}\par\smallskip
+    {\small \textcolor{cRework}{\bfseries 8} de 40 comparações}
+    \column{.55\textwidth}
+    \centering{\small\bfseries Custo médio (US\$)}\par\medskip
+    \begin{tikzpicture}
+      \begin{axis}[barras, xbar, bar width=.55cm, width=\linewidth, height=3.6cm,
+          point meta=x, xmin=0, xmax=5.2, xticklabels={}, xmajorgrids=false, ymajorgrids=false,
+          symbolic y coords={Uma sessão do CUA,Gerar a aplicação}, ytick=data,
+          enlarge y limits=.5,
+          nodes near coords={\pgfmathprintnumber[fixed,zerofill,precision=2,use comma]{\pgfplotspointmeta}}]
+        \addplot[fill=cRev,draw=none] coordinates {(0.23,Gerar a aplicação) (3.60,Uma sessão do CUA)};
+      \end{axis}
+    \end{tikzpicture}\par
+    \begin{itemize}\small
+      \item O CUA mudou notas entre sessões na mesma interface
+      \item Descumpriu partes do roteiro
+    \end{itemize}
   \end{columns}
 \end{frame}
 
@@ -180,39 +218,30 @@
 \end{frame}
 
 % ---------------------------------------------------------------------------
-\begin{frame}{CUA como avaliador de usabilidade}
-  \begin{itemize}
-    \item 4 finalistas escolhidas por torneio cego
-    \item Eu e o CUA demos notas nas 10 heurísticas de Nielsen
-  \end{itemize}
-  \medskip
-  \begin{columns}[T]
-    \column{.45\textwidth}
-    \centering{\small\bfseries Notas do CUA iguais às minhas}\par\medskip
-    \begin{tikzpicture}[x=.55cm,y=.55cm]
-      \foreach \i in {0,...,39} {
-        \pgfmathtruncatemacro{\col}{mod(\i,10)}
-        \pgfmathtruncatemacro{\lin}{div(\i,10)}
-        \ifnum\i<8 \def\cor{cRework}\else\def\cor{gray!25}\fi
-        \fill[\cor,rounded corners=1pt] (\col,-\lin) rectangle ++(.85,.85);
-      }
-    \end{tikzpicture}\par\smallskip
-    {\small \textcolor{cRework}{\bfseries 8} de 40 comparações}
-    \column{.55\textwidth}
-    \centering{\small\bfseries Custo de uma aplicação (US\$)}\par\medskip
-    \begin{tikzpicture}
-      \begin{axis}[barras, xbar, bar width=.55cm, width=\linewidth, height=3.6cm,
-          point meta=x, xmin=0, xmax=5.2, xticklabels={}, xmajorgrids=false, ymajorgrids=false,
-          symbolic y coords={Uma sessão do CUA,Gerar a aplicação}, ytick=data,
-          enlarge y limits=.5,
-          nodes near coords={\pgfmathprintnumber[fixed,precision=2,use comma]{\pgfplotspointmeta}}]
-        \addplot[fill=cRev,draw=none] coordinates {(0.05,Gerar a aplicação) (3.73,Uma sessão do CUA)};
-      \end{axis}
-    \end{tikzpicture}\par
-    \begin{itemize}\small
-      \item Notas mudam entre sessões na mesma interface
-      \item Descumpriu partes do roteiro
+\begin{frame}{Por que só o GLM-5.3 no PreJanus-back}
+  \begin{columns}[c]
+    \column{.46\textwidth}
+    \begin{itemize}
+      \item No formulário, as três primeiras do torneio TDD eram do GLM-5.3
+      \item[]\strut
+      \item Lá, as finalistas misturavam modelo e pipeline
+      \item[]\strut
+      \item Com um modelo só, a diferença entre as variantes vem do pipeline
     \end{itemize}
+    \column{.52\textwidth}
+    \centering{\small\bfseries Runs restantes no torneio TDD}\par
+    \begin{tikzpicture}
+      \begin{axis}[barras, ybar stacked, bar width=.55cm, width=\linewidth, height=5.6cm,
+          ymin=0, ymax=42, ytick={0,10,20,30,40},
+          symbolic x coords={Início,16-avos,Oitavas,Quartas,Semi,Final}, xtick=data,
+          enlarge x limits=.1, nodes near coords={}]
+        \addplot[fill=gray!55,draw=none] coordinates {
+          (Início,30) (16-avos,25) (Oitavas,10) (Quartas,3) (Semi,2) (Final,0)};
+        \addplot[fill=imesoftblue,draw=none] coordinates {
+          (Início,9) (16-avos,7) (Oitavas,6) (Quartas,5) (Semi,2) (Final,2)};
+        \legend{DeepSeek,GLM-5.3}
+      \end{axis}
+    \end{tikzpicture}
   \end{columns}
 \end{frame}
 
@@ -230,7 +259,7 @@
     \node[var,fill=cRev!12,draw=cRev,line width=1pt] at (0,-1.9)
       {{\bfseries\color{cRev} TDD com revisão}\\Implementador pode corrigir testes};
     \node[var,fill=cRework!15,draw=cRework,line width=1pt] at (7,-1.9)
-      {{\bfseries\color{cRework} Rework}\\Só o gabarito público, sem requisito};
+      {{\bfseries\color{cRework} Rework*}\\Só o gabarito público, sem requisito};
   \end{tikzpicture}
   \vfill
   \begin{itemize}
@@ -246,7 +275,7 @@
     \column{.56\textwidth}
     \centering{\small\bfseries Casos aprovados no gabarito privado (de 85)}\par
     \begin{tikzpicture}
-      \begin{axis}[barras, ybar, bar width=.5cm, width=\linewidth, height=5cm,
+      \begin{axis}[barras, ybar, bar width=.5cm, width=\linewidth, height=6.4cm,
           ymin=0, ymax=85, ytick={0,20,40,60,80},
           symbolic x coords={Inicial,Com feedback}, xtick=data,
           enlarge x limits=.4, legend style={legend columns=2}]
@@ -258,43 +287,42 @@
       \end{axis}
     \end{tikzpicture}
     \column{.44\textwidth}
-    \centering{\small\bfseries Custo da rodada inicial (US\$)}\par
+    \centering{\small\bfseries Custo médio por rodada (US\$)}\par
     \begin{tikzpicture}
       \begin{axis}[barras, xbar, bar width=.38cm, width=\linewidth, height=4.2cm,
           point meta=x, xmin=0, xmax=2.9, xticklabels={}, ymajorgrids=false,
           symbolic y coords={Rework,TDD com revisão,TDD,Geração direta}, ytick=data,
           enlarge y limits=.2,
-          nodes near coords={\pgfmathprintnumber[fixed,precision=2,use comma]{\pgfplotspointmeta}}]
+          nodes near coords={\pgfmathprintnumber[fixed,zerofill,precision=2,use comma]{\pgfplotspointmeta}}]
         \addplot[fill=gray!60,draw=none] coordinates {
-          (0.56,Geração direta) (2.07,TDD) (2.22,TDD com revisão) (2.03,Rework)};
+          (0.60,Geração direta) (1.92,TDD) (1.76,TDD com revisão) (1.57,Rework)};
       \end{axis}
-    \end{tikzpicture}
+    \end{tikzpicture}\par\medskip
+    \begin{itemize}\small
+      \item TDD com revisão à frente nas duas rodadas
+      \item Uma execução por variante, então parte da diferença pode vir do acaso da geração
+    \end{itemize}
   \end{columns}
-  \medskip
-  \begin{itemize}
-    \item TDD com revisão à frente nas duas rodadas
-    \item Uma execução por variante, então a variação entre gerações pesa
-  \end{itemize}
 \end{frame}
 
 % ---------------------------------------------------------------------------
-\begin{frame}{Por que as entregas falham}
+\begin{frame}{Arquétipos de falha}
   \centering
   \begin{tikzpicture}[
       card/.style={rounded corners=4pt,fill=imesoftblue!8,draw=imesoftblue!50,
-        minimum width=6.6cm,minimum height=2.3cm,text width=4.6cm,align=left,
+        minimum width=6.6cm,minimum height=2.9cm,text width=4.6cm,align=left,
         font=\small,inner sep=6pt},
       ico/.style={font=\huge,text=imesoftblue},
     ]
     \foreach \x/\y/\icone/\titulo/\detalhe in {
-      0/0/\faFileSignature/{Contrato inventado}/{onde a entrada não especifica},
+      0/0/\faFileSignature/{Código plausível}/{agentes com frequência usaram ``bom senso'' para inferir o formato},
       7/0/\faBomb/{Um defeito, muitos casos}/{tipo de coluna errado derrubou cerca de 80 casos},
-      0/-2.7/\faRedo/{Falha vista e ignorada}/{os testes apontam, o agente mexe em outra coisa},
-      7/-2.7/\faRandom/{Teste fixa leitura ambígua}/{o código segue o teste, não o requisito}%
+      0/-3.2/\faRedo/{Falha vista e ignorada}/{os testes acusavam o tipo errado de uma coluna e o agente trocou a biblioteca de acesso ao banco para passar nos testes},
+      7/-3.2/\faRandom/{Teste incompleto}/{o requisito pedia todas as seções, o teste do agente só as ativas, e o código seguiu o teste}%
     } {
       \node[card] at (\x,\y) {};
       \node[ico] at (\x-2.55,\y) {\icone};
-      \node[anchor=west,text width=4.9cm,align=flush left,font=\small] at (\x-1.75,\y)
+      \node[anchor=west,text width=4.7cm,align=flush left,font=\small] at (\x-1.75,\y)
         {{\bfseries\titulo}\\[2pt]{\footnotesize\detalhe}};
     }
   \end{tikzpicture}
@@ -302,19 +330,30 @@
 
 % ---------------------------------------------------------------------------
 \begin{frame}{Conclusão}
-  \begin{itemize}
-    \item Harness que monta, executa e mede pipelines de geração
-    \item[]\strut
-    \item \alert{Sem vantagem consistente} do TDD na corretude funcional
-    \item TDD custa mais, mas entrega uma suíte de testes
-    \item CUA caro e instável como avaliador
-    \item[]\strut
-    \item Próximos passos
-      \begin{itemize}
-        \item Mais requisitos e repetições, com orçamento igual
-        \item Mesma suíte inicial para as duas variantes de TDD
-      \end{itemize}
-  \end{itemize}
+  \begin{columns}[c]
+    \column{.54\textwidth}
+    \begin{itemize}
+      \item Com o harness, variei como os testes orientam a implementação
+      \item[]\strut
+      \item \alert{Sem vantagem consistente} do TDD na corretude funcional
+      \item[]\strut
+      \item O TDD é mais caro e às vezes erra mais
+      \item[]\strut
+      \item Mas entrega uma \alert{suíte de testes} para evoluir o software
+    \end{itemize}
+    \column{.44\textwidth}
+    \centering{\small\bfseries Economia da geração direta frente ao TDD}\par\medskip
+    \hspace*{-.6cm}\begin{tikzpicture}
+      \begin{axis}[barras, xbar, bar width=.45cm, width=.72\linewidth, height=4.2cm,
+          point meta=x, xmin=0, xmax=135, clip=false, xticklabels={}, ymajorgrids=false,
+          ytick={1,2,3}, yticklabels={Backend (GLM-5.3),Formulário (GLM-5.3),Formulário (DeepSeek)},
+          enlarge y limits=.25,
+          nodes near coords={\pgfmathprintnumber{\pgfplotspointmeta}\%}]
+        \addplot[fill=cBase,draw=none] coordinates {
+          (62,3) (91,2) (75,1)};
+      \end{axis}
+    \end{tikzpicture}
+  \end{columns}
 \end{frame}
 
 % ---------------------------------------------------------------------------
