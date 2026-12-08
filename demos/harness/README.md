@@ -187,6 +187,46 @@ Uma pasta por projeto gerado, em `<destino>/<requisito>-<grupo>-<data>/_harness/
 O diretório `_harness/` fica fora do contexto enviado ao modelo: é a medição, e
 não pode vazar para dentro do que ela mede.
 
+## Como ler o RUN.log?
+
+JSON com a configuração da run, os totais e uma entrada por etapa.
+
+- `grupo`, `requisito_id`, `alvo`, `orcamento` - o que foi executado: pipeline, caso de uso, comandos, modelos e tetos por etapa.
+- `total_duration_s`, `total_cost_usd`, `total_tokens`, `total_retries` - somas das etapas.
+- `stages[]` - uma por etapa (`tests` e `code` no TDD, só `code` no baseline):
+  - `ok` e `motivo` - `verde` quando a etapa foi aceita; `passos`, `custo` ou `tempo` quando um teto a encerrou; `erro_modelo` quando o provedor falhou.
+  - `passos` (propostas) e `retries` (propostas devolvidas ao agente).
+  - `chamadas_modelo` e `contexto_max_tokens` - chamadas ao provedor e o maior input de uma delas.
+  - `input_tokens`, `output_tokens`, `total_tokens`, `cost_usd`, `duration_s`.
+  - `arquivos` - o que a etapa escreveu; `historico` - a contagem do pytest após cada proposta.
+  - na etapa de código: `impressao` (hash dos testes ao começar) e `tests_vermelhos` (se a suíte falhava antes da implementação, como o TDD espera).
+  - `interrompida` - presente quando um teto cortou a sessão: `mantida` ou `descartada`, conforme a última proposta piorou ou não o pytest.
+- `pytest_final` - passed/failed/errors/total da suíte do projeto no fim.
+- `integridade.intacto` - se os testes medidos no fim são os mesmos que a etapa de testes entregou.
+
+O `RUN.log` mede o pipeline; o veredito sobre o app rodando fica no `AVALIACAO.log`.
+
+## Usar em outro projeto
+
+1. Rode `run` sem requisito para copiar `requisitos/00-exemplo-caso-de-uso/` e editar os três arquivos:
+   - `requisito.md` - o que construir, com os textos exatos da interface;
+   - `criterios.toml` - os critérios de aceitação, `deterministico` ou `subjetivo`;
+   - `alvo.toml` - como subir o app (`{porta}` é preenchida pelo harness) e rodar os testes, versão do Python e pacotes, modelo por etapa e orçamento.
+2. Gere o TDD e o baseline a partir do mesmo requisito:
+   ```bash
+   uv run python -m harness.cli run runs requisitos/<caso> --yes
+   uv run python -m harness.cli run runs requisitos/<caso> --yes --direto
+   ```
+   Com `--sem-cua` a run para no pytest; a avaliação roda depois com `avaliar`.
+3. Compare os `RUN.log` (custo, tokens, `pytest_final`) e os `AVALIACAO.log` das duas pastas.
+
+Limitações:
+
+- O projeto gerado é Python, e o pytest é o portão do TDD.
+- Os critérios determinísticos viram specs Cypress, então pressupõem interface web. Sem `teste_frontend` no `alvo.toml`, só o CUA avalia.
+- A CLI cobre a geração direta e o TDD com testes congelados. Outras variantes, como a revisão dos testes, o rework ou um gabarito externo, precisam de um script que reaproveite as classes do pacote, como `caronte/piloto_v3.py`.
+- Os modelos são acessados pelo OpenRouter.
+
 ## Pacote
 
 | | |

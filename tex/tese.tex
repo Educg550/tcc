@@ -386,6 +386,66 @@ fixa durante a implementação. Se um teste interpretar mal o requisito, o
 agente pode adaptar o código a uma exigência errada. Testes contraditórios
 também podem consumir o orçamento sem que a suíte seja aprovada.
 
+\subsection{Uso em outros projetos}
+\label{sec:harness-outros-projetos}
+
+Para aplicar o harness a outro projeto, preparamos uma pasta com três
+arquivos:
+\begin{itemize}
+  \item \texttt{requisito.md}: descreve em linguagem natural o que construir,
+    com os textos exatos da interface.
+  \item \texttt{criterios.toml}: lista os critérios de aceitação,
+    classificados como determinísticos, verificados pelo Cypress, ou
+    subjetivos, avaliados pelo CUA.
+  \item \texttt{alvo.toml}: define como executar a aplicação e os testes, as
+    dependências, o modelo de cada etapa e o orçamento
+    (Programa~\ref{lst:alvo}).
+\end{itemize}
+
+\begin{lstlisting}[float=htp, caption={Exemplo de \texttt{alvo.toml}.}, label={lst:alvo}]
+[comandos]
+app = "uvicorn app:app --host 127.0.0.1 --port {porta}"
+teste = "pytest -q"
+teste_frontend = "cypress run --project . --config-file _harness/cypress.config.js --browser chrome"
+
+[dependencias]
+python = "3.11"
+pacotes = ["pytest==9.1.1", "fastapi[standard]==0.143.1"]
+
+[modelos]
+test_writer = "deepseek/deepseek-v4-flash"
+coder = "deepseek/deepseek-v4-pro"
+cua = "anthropic/claude-opus-5"
+
+[orcamento]
+passos = 12
+custo_usd = 0.25
+tempo_s = 900
+\end{lstlisting}
+
+O comando \texttt{run} cria um diretório novo para o projeto e executa o TDD.
+Com a opção \texttt{-{}-direto}, executa a geração direta. A opção
+\texttt{-{}-yes} dispensa a aprovação humana entre as etapas, como nos dois
+estudos. O comando \texttt{avaliar} repete a avaliação externa sobre um
+projeto já gerado. Cada execução registra o consumo e o resultado final do
+pytest no \texttt{RUN.log} e o resultado da avaliação externa no
+\texttt{AVALIACAO.log}.\footnote{Instruções completas e descrição dos campos
+em \href{https://github.com/Educg550/tcc/blob/HASH-README/demos/harness/README.md}{documentação do harness}.}
+
+O uso em outros projetos tem quatro limitações.
+\begin{itemize}
+  \item O projeto gerado é escrito em Python, e a verificação interna do TDD
+    usa o pytest.
+  \item Os critérios determinísticos viram testes do Cypress e pressupõem
+    uma interface web. Sem um comando de teste para a interface, apenas o
+    CUA avalia a aplicação.
+  \item A interface de linha de comando executa a geração direta e o TDD com
+    testes fixos. As variantes de TDD e o \emph{rework} do PreJanus-back
+    exigiram scripts próprios, que reaproveitam as classes do harness
+    (Capítulo~\ref{cap:experimento-prejanus}).
+  \item Os modelos são acessados pelo OpenRouter.
+\end{itemize}
+
 \section{Computer-Using Agents}
 \label{sec:cua}
 
