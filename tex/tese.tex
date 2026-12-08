@@ -138,6 +138,7 @@ para montar e executar pipelines de geração de código. Um desafio de
 arquitetura é definir o que cada agente recebe, quais arquivos pode alterar
 e quando uma etapa deve repetir ou encerrar. O harness aplica essas regras e
 registra os recursos consumidos por execução (Seção~\ref{sec:arquitetura-harness}).
+O harness é a primeira contribuição deste trabalho (Seção~\ref{sec:contribuicoes}).
 Com essa infraestrutura, comparamos dois pipelines a partir dos mesmos
 requisitos em linguagem natural. Na geração direta, denominada \emph{baseline}, o
 agente produz a implementação sem receber resultados de testes durante a
@@ -182,6 +183,28 @@ cada execução. Os estudos usam essa infraestrutura para os seguintes fins.
   \item Examinar o uso de um CUA na avaliação dos aspectos da interface que
     exigem julgamento (Capítulo~\ref{cap:experimento-formulario}).
   \item Caracterizar as falhas que cada pipeline deixa passar.
+\end{itemize}
+
+\section{Contribuições}
+\label{sec:contribuicoes}
+
+Este trabalho tem três contribuições principais:
+\begin{itemize}
+  \item Um harness que executa a geração direta e variantes de TDD a partir
+    da mesma entrada, aplica limites de custo e de tempo por etapa e registra
+    o consumo de cada execução. A entrada é um conjunto de arquivos com o
+    requisito, a configuração da execução e os critérios de aceitação, e os
+    dois estudos usam o mesmo código
+    (Seção~\ref{sec:arquitetura-harness}).\footnote{Instruções de uso em
+    \href{https://github.com/Educg550/tcc/blob/5c93f3060fa259b2dd0fa75427115b85bf5008da/demos/harness/README.md}{documentação do harness}.}
+  \item Dois estudos que comparam esses pipelines com avaliação externa, em
+    um formulário web e na reconstrução do PreJanus-back
+    (Capítulos~\ref{cap:experimento-formulario}
+    e~\ref{cap:experimento-prejanus}).
+  \item Requisitos e um gabarito de testes do PreJanus-back derivados do
+    código original. A divisão do gabarito em uma parte pública e outra
+    privada permite avaliar a reconstrução guiada por testes com casos aos
+    quais o agente não tem acesso (Seção~\ref{sec:prejanus-preliminares}).
 \end{itemize}
 
 \section{Uso de ferramentas de inteligência artificial}
@@ -1334,7 +1357,8 @@ sob o mesmo orçamento de geração. Para isolar o efeito da revisão dos
 testes, as duas variantes de TDD podem partir da mesma suíte gerada em
 cada repetição. Repetir as sessões do CUA na mesma interface e com o mesmo
 roteiro permitiria comparar a variação entre sessões com as diferenças
-entre aplicações.
+entre aplicações. O harness permite repetir essas comparações com outros
+requisitos e modelos sem alterar os pipelines.
 
 O custo-benefício pode variar conforme o caso de uso e a redação dos
 requisitos. Como o modelo pode responder de formas diferentes ao mesmo
