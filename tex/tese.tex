@@ -212,9 +212,16 @@ Este trabalho tem três contribuições principais:
 
 Os modelos de linguagem executados pelos pipelines e pelo CUA são objeto de
 estudo e estão descritos nos Capítulos~\ref{cap:experimento-formulario}
-e~\ref{cap:experimento-prejanus}. Além deles, usamos o Claude Code, da
-Anthropic, com o modelo Claude Opus 5.5, em três tarefas. Usamos a ferramenta
-para escrever os scripts auxiliares, preparar os requisitos e o gabarito do
+e~\ref{cap:experimento-prejanus}.
+
+Usamos o Claude Code, da Anthropic, e o Codex, da OpenAI, para auxiliar na
+escrita do código do harness. Com o apoio dessas ferramentas, definimos a
+estrutura geral do harness (Seção~\ref{sec:arquitetura-harness}) e escrevemos
+scripts auxiliares, entre eles o \texttt{desempatador}, que usamos para
+conduzir o torneio cego de preferência visual (Seção~\ref{sec:formulario-torneio}).
+
+Também usamos o Claude Code, com o modelo Claude Opus 5.5, para preparar
+os requisitos e o gabarito do
 PreJanus-back a partir do código original (Seção~\ref{sec:prejanus-preliminares})
 e sugerir correções na redação desta monografia.
 
@@ -1108,10 +1115,10 @@ acertou 49, o TDD com revisão acertou 63 e o rework acertou 59.
 A Tabela~\ref{tab:prejanus-resultados} reúne os resultados e o consumo de
 cada execução.\footnote{Execuções em
 \href{https://github.com/Educg550/tcc/tree/ee6d001c1f618419c6184644d18aa97bb33bcf9a/demos/runs/caronte}{registros das execuções do Caronte}, nas pastas
-\texttt{05-prejanus-back-piloto-v3-baseline-20261023-221756},
-\texttt{05-prejanus-back-piloto-v3-tdd-20261023-223904},
-\texttt{05-prejanus-back-piloto-v3-tdd-revisao-20261027-161847} e
-\texttt{05-prejanus-back-piloto-v3-rework-20261024-000419}. Resumo em
+\texttt{\scriptsize 05-prejanus-back-piloto-v3-baseline-20261023-\allowbreak{}221756},
+\texttt{\scriptsize 05-prejanus-back-piloto-v3-tdd-20261023-223904},
+\texttt{\scriptsize 05-prejanus-back-piloto-v3-tdd-revisao-20261027-\allowbreak{}161847} e
+\texttt{\scriptsize 05-prejanus-back-piloto-v3-rework-20261024-000419}. Resumo em
 \href{https://github.com/Educg550/tcc/blob/ee6d001c1f618419c6184644d18aa97bb33bcf9a/blog/2026-10-28-resumo-prejanus-back.md}{resumo da primeira rodada}.}
 
 \begin{table}[htp]
